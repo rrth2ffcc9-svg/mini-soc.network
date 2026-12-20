@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="styles.css">
+    <title>Мини-соцсеть</title>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.21.1/axios.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script defer src="index.js"></script>
+</head>
+
+<body>
+    <div class="toast"></div>
+
+    <section class="auth">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <i class="fa-solid fa-users"></i>
+                <h1>Мини-соцсеть</h1>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" type="button" data-type="auth-tab" data-tab="login">Вход</button>
+                <button class="auth-tab" type="button" data-type="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+
+            <form class="form auth-form" data-type="login" data-name="login">
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="token" placeholder="Bearer-токен" required>
+                <button class="button" type="submit">Войти</button>
+            </form>
+
+            <form class="form auth-form" data-type="register" data-name="register">
+                <input type="text" name="name" placeholder="Имя" required>
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="token" placeholder="Bearer-токен" required>
+                <button class="button" type="submit">Зарегистрироваться</button>
+            </form>
+
+            <p class="auth-hint">
+                Токен можно получить на
+                <a href="https://www.gorest.co.in/my/tokens" target="_blank">gorest.co.in/my/tokens</a>
+            </p>
+        </div>
+    </section>
+
+    <div class="app">
+    <header class="header">
+        <div class="header-top">
+            <div class="logo">
+                <i class="fa-solid fa-users"></i>
+                <span>Мини-соцсеть</span>
+            </div>
+
+            <div class="current-user">
+                <div class="avatar current-avatar"></div>
+                <div class="current-info">
+                    <span class="current-name"></span>
+                    <span class="current-email"></span>
+                </div>
+                <button class="logout-btn" type="button" data-type="logout" title="Выйти">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav class="navigation">
+            <a href="#" class="navigation-link active" data-type="page" data-page="feed">Лента</a>
+            <a href="#" class="navigation-link" data-type="page" data-page="users">Пользователи</a>
+            <a href="#" class="navigation-link" data-type="page" data-page="new-post">Новый пост</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="page" data-name="feed">
+            <form class="filter-form card">
+                <select name="status">
+                    <option value="draft,published">Все статусы</option>
+                    <option value="published">Опубликованные</option>
+                    <option value="draft">На рассмотрении</option>
+                </select>
+                <select name="user" class="author-select">
+                    <option value="">Все авторы</option>
+                </select>
+                <select name="sort">
+                    <option value="-created_at">Сначала новые</option>
+                    <option value="created_at">Сначала старые</option>
+                    <option value="title">Заголовок А-Я</option>
+                    <option value="-title">Заголовок Я-А</option>
+                </select>
+            </form>
+
+            <div class="posts"></div>
+            <p class="empty empty-posts">Постов нет</p>
+
+            <div class="pagination">
+                <button class="page-button" type="button" data-type="page-step" data-step="-1">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button class="page-button page-number" type="button" data-type="page-number"></button>
+                <button class="page-button page-number" type="button" data-type="page-number"></button>
+                <button class="page-button page-number" type="button" data-type="page-number"></button>
+                <button class="page-button page-number" type="button" data-type="page-number"></button>
+                <button class="page-button page-number" type="button" data-type="page-number"></button>
+                <button class="page-button" type="button" data-type="page-step" data-step="1">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <section class="page" data-name="users">
+            <div class="card table-card">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody class="users"></tbody>
+                </table>
+            </div>
+            <button class="button more-btn" type="button" data-type="more-users">Показать ещё</button>
+        </section>
+
+        <section class="page" data-name="post">
+            <a href="#" class="back-link" data-type="page" data-page="feed">
+                <i class="fa-solid fa-arrow-left"></i> К ленте
+            </a>
+
+            <article class="card full-post">
+                <div class="post-top">
+                    <span class="post-date"></span>
+                    <span class="badge">На рассмотрении</span>
+                </div>
+                <h2 class="post-title"></h2>
+                <p class="post-body"></p>
+            </article>
+
+            <div class="card author-card">
+                <div class="avatar author-avatar"></div>
+                <div class="author-info">
+                    <span class="author-name"></span>
+                    <span class="author-email"></span>
+                </div>
+            </div>
+
+            <div class="card comments-card">
+                <h3>Комментарии</h3>
+                <div class="comments"></div>
+                <p class="empty empty-comments">Комментариев пока нет</p>
+                <form class="form comment-form" data-type="comment">
+                    <textarea name="body" placeholder="Написать комментарий" rows="3" required></textarea>
+                    <button class="button" type="submit">Отправить</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="page" data-name="new-post">
+            <form class="form card" data-type="post">
+                <h2>Новый пост</h2>
+                <input type="text" name="title" placeholder="Заголовок" required>
+                <textarea name="body" placeholder="Текст поста" rows="6" required></textarea>
+                <select name="status">
+                    <option value="published">Опубликовать</option>
+                    <option value="draft">Отправить на рассмотрение</option>
+                </select>
+                <button class="button" type="submit">Отправить</button>
+            </form>
+        </section>
+    </main>
+    </div>
+
+    <template class="post-template">
+        <article class="card post-card" data-type="post-open">
+            <div class="post-top">
+                <div class="avatar"></div>
+                <div class="post-meta">
+                    <span class="post-author"></span>
+                    <span class="post-date"></span>
+                </div>
+                <span class="badge">На рассмотрении</span>
+            </div>
+            <h3 class="post-title"></h3>
+            <p class="post-body"></p>
+            <div class="post-actions">
+                <button class="like-btn" type="button" data-type="like">
+                    <i class="fa-solid fa-heart"></i>
+                </button>
+                <button class="comment-btn" type="button" data-type="post-open">
+                    <i class="fa-solid fa-comment"></i>
+                </button>
+                <button class="delete-btn" type="button" data-type="delete" title="Удалить пост">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </article>
+    </template>
+
+    <template class="user-template">
+        <tr>
+            <td class="user-name"></td>
+            <td class="user-email"></td>
+            <td><span class="user-status"></span></td>
+        </tr>
+    </template>
+
+    <template class="comment-template">
+        <div class="comment">
+            <div class="avatar"></div>
+            <div class="comment-content">
+                <span class="comment-author"></span>
+                <p class="comment-body"></p>
+            </div>
+        </div>
+    </template>
+</body>
+
+</html>

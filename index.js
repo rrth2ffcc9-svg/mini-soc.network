@@ -25,9 +25,6 @@ const authorName = document.querySelector('.author-name');
 const authorEmail = document.querySelector('.author-email');
 const commentsContainer = document.querySelector('.comments');
 const emptyComments = document.querySelector('.empty-comments');
-const postTemplate = document.querySelector('.post-template');
-const userTemplate = document.querySelector('.user-template');
-const commentTemplate = document.querySelector('.comment-template');
 
 let user = JSON.parse(localStorage.getItem('user'));
 let likes = JSON.parse(localStorage.getItem('likes')) || [];
@@ -120,8 +117,27 @@ const showPage = (name) => {
 };
 
 const createPostCard = ({ id, title, body, status, created_at, user_id, user: author }) => {
-    const card = postTemplate.content.cloneNode(true);
-    card.querySelector('.post-card').dataset.id = id;
+    const card = document.createElement('article');
+    card.className = 'card post-card';
+    card.dataset.type = 'post-open';
+    card.dataset.id = id;
+    card.innerHTML = `
+        <div class="post-top">
+            <div class="avatar"></div>
+            <div class="post-meta">
+                <span class="post-author"></span>
+                <span class="post-date"></span>
+            </div>
+            <span class="badge">На рассмотрении</span>
+        </div>
+        <h3 class="post-title"></h3>
+        <p class="post-body"></p>
+        <div class="post-actions">
+            <button class="like-btn" type="button" data-type="like"><i class="fa-solid fa-heart"></i></button>
+            <button class="comment-btn" type="button" data-type="post-open"><i class="fa-solid fa-comment"></i></button>
+            <button class="delete-btn" type="button" data-type="delete" title="Удалить пост"><i class="fa-solid fa-trash"></i></button>
+        </div>
+    `;
     card.querySelector('.avatar').textContent = getLetter(author?.name);
     card.querySelector('.post-author').textContent = author?.name || 'Неизвестный автор';
     card.querySelector('.post-date').textContent = formatDate(created_at);
@@ -177,7 +193,12 @@ const loadPosts = () => {
 const renderUsers = () => {
     const sortedUsers = users.toSorted((a, b) => a.name.localeCompare(b.name));
     const rows = sortedUsers.map(({ name, email, status }) => {
-        const row = userTemplate.content.cloneNode(true);
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="user-name"></td>
+            <td class="user-email"></td>
+            <td><span class="user-status"></span></td>
+        `;
         row.querySelector('.user-name').textContent = name;
         row.querySelector('.user-email').textContent = email;
         row.querySelector('.user-status').textContent = status === 'active' ? 'Активен' : 'Неактивен';
@@ -211,7 +232,15 @@ const loadUsers = () => {
 };
 
 const createComment = ({ body, created_at, user: author }) => {
-    const comment = commentTemplate.content.cloneNode(true);
+    const comment = document.createElement('div');
+    comment.className = 'comment';
+    comment.innerHTML = `
+        <div class="avatar"></div>
+        <div class="comment-content">
+            <span class="comment-author"></span>
+            <p class="comment-body"></p>
+        </div>
+    `;
     comment.querySelector('.avatar').textContent = getLetter(author?.name);
     comment.querySelector('.comment-author').textContent = `${author?.name || 'Аноним'} · ${formatDate(created_at)}`;
     comment.querySelector('.comment-body').textContent = body;
